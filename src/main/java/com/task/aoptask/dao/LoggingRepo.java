@@ -1,0 +1,10 @@
+package com.task.aoptask.dao;
+
+import com.task.aoptask.entity.Logging;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+
+@Repository
+public interface LoggingRepo extends JpaRepository<Logging,Long> {
+}
