@@ -1,40 +1,49 @@
 package com.task.aoptask.entity;
 
-import com.task.aoptask.Role;
+import com.task.aoptask.enums.Role;
 import jakarta.persistence.*;
-import lombok.Generated;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import org.jspecify.annotations.Nullable;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
 import java.util.Collection;
 import java.util.List;
 
 @Entity
-@Getter
-@Setter
-public class User {
+@Getter @Setter
+@ToString
+public class User implements UserDetails {
+
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
-    private String username;
-    @Column(unique = true, nullable = false)
+    @Column(unique = true)
+    private String name;
+
     private String password;
 
-    @OneToOne(mappedBy = "user",cascade = CascadeType.ALL)
-    private Customer customer;
-
-    @OneToOne(mappedBy = "user",cascade = CascadeType.ALL)
-    private Admin admin;
-
-    @OneToOne(mappedBy = "user",cascade = CascadeType.ALL)
-    private Administrator administrator;
-
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Enumerated(value = EnumType.STRING)
     private Role role;
 
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new SimpleGrantedAuthority("ROLE_"+role.name()));
+    }
+
+    @Override
+    public @Nullable String getPassword() {
+        return password;
+    }
+
+    @Override
+    public String getUsername() {
+        return name;
+    }
 
 }

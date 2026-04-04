@@ -1,21 +1,21 @@
 package com.task.aoptask.exception;
 
-import lombok.Data;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.http.HttpStatusCode;
 
 import java.time.LocalDateTime;
 
-@Data
+@AllArgsConstructor
+@Getter
+@Setter
 public class ErrorResponse {
 
+    private HttpStatusCode httpStatusCode;
+    private String message;
+    private LocalDateTime dateTime;
 
-    HttpStatusCode code;
-    String message;
-    LocalDateTime dateTime;
 
-    public ErrorResponse(HttpStatusCode code, String message, LocalDateTime dateTime) {
-        this.code = code;
-        this.message = message;
-        this.dateTime = dateTime;
-    }
 }

@@ -1,7 +1,9 @@
 package com.task.aoptask.controller;
 
-import com.task.aoptask.dao.LoggingRepo;
-import com.task.aoptask.entity.Logging;
+import com.task.aoptask.annotations.AdministratorOnly;
+import com.task.aoptask.dto.LogResponseAdministratorDto;
+import com.task.aoptask.entity.Log;
+import com.task.aoptask.service.AdministratorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,13 +14,14 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/administrator")
+@AdministratorOnly
 public class AdministratorController {
 
-    LoggingRepo repo;
+    private final AdministratorService administratorService;
 
-    @GetMapping("/logs")
-    public List<Logging> printLogs(){
-        return repo.findAll();
+    @GetMapping("/log")
+    public List<LogResponseAdministratorDto> getLogs(){
+        return administratorService.getLogs();
     }
 
 }

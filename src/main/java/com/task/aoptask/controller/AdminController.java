@@ -1,24 +1,22 @@
 package com.task.aoptask.controller;
 
-import com.task.aoptask.entity.Admin;
-import com.task.aoptask.entity.Customer;
-import com.task.aoptask.service.AdminService;
+import com.task.aoptask.annotations.AdminOnly;
+import com.task.aoptask.entity.Product;
+import com.task.aoptask.service.ProductService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/admin")
+@RequestMapping("admin")
+@AdminOnly
 public class AdminController {
 
-    private final AdminService adminService;
+    private final ProductService productService;
 
-    @PostMapping("/register")
-    public Admin registerAdmin(@RequestBody Admin admin) {
-        return adminService.registerAdmin(admin);
+    @PatchMapping("/updateProduct/{id}")
+    public Product updateProduct(@PathVariable Long id, @RequestBody Product product){
+        return productService.updateProduct(id,product);
     }
 
 }

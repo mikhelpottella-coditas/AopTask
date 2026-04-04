@@ -1,9 +1,10 @@
 package com.task.aoptask.dao;
 
-import com.task.aoptask.entity.Customer;
+import com.task.aoptask.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface CustomerRepo extends JpaRepository<Customer, Long> {
+public interface UserDao extends JpaRepository<User,Long> {
+    public User findByName(String name);
 }

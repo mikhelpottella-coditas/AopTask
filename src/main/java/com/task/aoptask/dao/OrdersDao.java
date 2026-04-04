@@ -1,9 +1,9 @@
 package com.task.aoptask.dao;
 
 import com.task.aoptask.entity.Orders;
-import jdk.jfr.Registered;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-@Registered
-public interface OrderRepo extends JpaRepository<Orders,Long> {
+@Repository
+public interface OrdersDao extends JpaRepository<Orders,Long> {
 }

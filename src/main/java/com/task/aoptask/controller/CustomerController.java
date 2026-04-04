@@ -1,6 +1,7 @@
 package com.task.aoptask.controller;
 
-import com.task.aoptask.dto.RequestOrderbyUser;
+import com.task.aoptask.annotations.CustomerOnly;
+import com.task.aoptask.dto.OrderRequestDto;
 import com.task.aoptask.entity.Customer;
 import com.task.aoptask.service.CustomerService;
 import lombok.RequiredArgsConstructor;
@@ -9,23 +10,23 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/customer")
+@CustomerOnly
 public class CustomerController {
 
     private final CustomerService customerService;
 
-    @PostMapping("/register")
-    public Customer registerCustomer(@RequestBody Customer customer) {
-        return customerService.registerCustomer(customer);
+    @PatchMapping("/addOrder/{id}")
+    public Customer addOrder(@PathVariable Long id, @RequestBody OrderRequestDto order){
+        return customerService.addOrder(id,order);
     }
 
-    @PatchMapping("/createOrder/{id}")
-    public void createOrder(@PathVariable Long id, @RequestBody RequestOrderbyUser orderbyUser){
-         customerService.createOrder(id,orderbyUser);
+    @GetMapping("/id/{id}")
+    public Customer getCustomerById(@PathVariable Long id){
+        return customerService.getCustomerById(id);
     }
 
-
-    @PatchMapping("/cancleOrder/{id}/{orderId}")
-    public void cancleOrder(@PathVariable Long id,@PathVariable Long orderId){
-        customerService.cancleOrder(id,orderId);
+    @DeleteMapping("/deleteOrder/{id}/{orderId}")
+    public Customer deleteOrder(@PathVariable Long id, @PathVariable Long orderId){
+        return customerService.deleteOrder(id,orderId);
     }
 }

@@ -1,11 +1,8 @@
-package com.task.aoptask;
+package com.task.aoptask.enums;
 
 public enum Role {
-
     ADMIN,
-    USER,
     CUSTOMER,
     ADMINISTRATOR,
-
-
+    OFFICER
 }

@@ -1,66 +1,82 @@
 package com.task.aoptask.service;
 
-import com.task.aoptask.dao.CustomerRepo;
-import com.task.aoptask.dao.OrderRepo;
-import com.task.aoptask.dao.ProductRepo;
-import com.task.aoptask.dto.RequestOrderbyUser;
+import com.task.aoptask.dao.CustomerDao;
+import com.task.aoptask.dao.OrdersDao;
+import com.task.aoptask.dao.ProductDao;
+import com.task.aoptask.dto.OrderRequestDto;
 import com.task.aoptask.entity.Customer;
 import com.task.aoptask.entity.Orders;
-import com.task.aoptask.entity.Products;
-import com.task.aoptask.entity.User;
+import com.task.aoptask.entity.Product;
+import com.task.aoptask.enums.Role;
 import com.task.aoptask.exception.CustomException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
-
-import static com.task.aoptask.Role.CUSTOMER;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class CustomerService {
 
-    private final  UserService userService;
-    private final CustomerRepo customerRepo;
-    private final OrderRepo orderRepo;
-    private final ProductRepo productRepo;
+    private final CustomerDao customerDao;
+    private final ProductDao productDao;
+    private final OrdersDao ordersDao;
+    private final PasswordEncoder passwordEncoder;
 
-
+    // register the new customer
     public Customer registerCustomer(Customer customer) {
-        customer.getUser().setRole(CUSTOMER);
-        customerRepo.save(customer);
+        customer.getUser().setRole(Role.CUSTOMER);
+        customer.getUser().setPassword(passwordEncoder.encode(customer.getUser().getPassword()));
+        return customerDao.save(customer);
+    }
+
+
+    public Customer addOrder(Long id, OrderRequestDto orderRequestDto) {
+
+        Customer customer = customerDao.findById(id).orElseThrow(() -> new CustomException(HttpStatus.NOT_FOUND, "cusotmer not found"));
+
+        List<Product> productList = new ArrayList<>();
+
+
+        // checking the product availability
+        orderRequestDto.getProductIdList().forEach(e -> {
+                    Product product = productDao.findById(e).orElseThrow(()-> new CustomException(HttpStatus.NOT_FOUND,"product is not available"));
+            if(product.getQuantity()<1) throw new CustomException(HttpStatus.NOT_ACCEPTABLE,"product stock is out");
+            product.setQuantity(product.getQuantity()-1);
+            productList.add(product);
+            productDao.save(product);
+        });
+
+        // saving order with customer and products
+        Orders order = new Orders();
+        order.setCustomer(customer);
+        order.setProduct(productList);
+        ordersDao.save(order);
+
+        // updating the customer by adding the Order
+        customer.addOrder(order);
+        customerDao.save(customer);
         return customer;
     }
 
-    public void createOrder(Long id, RequestOrderbyUser orderbyUser) {
-
-        Customer customer = customerRepo.findById(id).orElseThrow();
-        Orders orders = orderbyUser.getOrders();
-
-
-        List<Products> products = orders.getProducts();
-        products.forEach(p->{
-            productRepo.save(p);
-        });
-
-        orderRepo.save(orders);
-        customer.addOrder(orders);
-        customerRepo.save(customer);
+    public Customer getCustomerById(Long id) {
+        return customerDao.findById(id).orElseThrow(()-> new CustomException(HttpStatus.NOT_FOUND,"customer not found with the given id"));
     }
 
-    public void cancleOrder(Long id, Long orderId) {
+    public Customer deleteOrder(Long id, Long orderId) {
+        Customer customer = getCustomerById(id);
+        Orders order = ordersDao.findById(orderId).orElseThrow(()-> new CustomException(HttpStatus.NOT_FOUND,"order not found with the given id"));;
 
+        order.setProduct(null);
 
-        Customer customer = customerRepo.findById(id).orElseThrow(()-> new CustomException(HttpStatus.NOT_FOUND,"user not found"));
+        ordersDao.delete(order);
 
-        Orders orders = orderRepo.findById(orderId).orElseThrow(()-> new CustomException(HttpStatus.NOT_FOUND,"order not found"));
-
-        customer.setOrders(null);
-
-        orderRepo.delete(orders);
-
+        return customer;
     }
 }

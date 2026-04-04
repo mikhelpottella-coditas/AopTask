@@ -1,16 +1,17 @@
 package com.task.aoptask.exception;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.http.HttpStatusCode;
 
+@Getter
+@Setter
 public class CustomException extends RuntimeException {
-    HttpStatusCode statusCode;
-    public CustomException(HttpStatusCode statusCode,String message) {
+
+    private HttpStatusCode httpStatusCode;
+
+    public CustomException(HttpStatusCode httpStatusCode, String message) {
         super(message);
-
-        this.statusCode = statusCode;
-    }
-
-    public HttpStatusCode getStatusCode() {
-        return statusCode;
+        this.httpStatusCode = httpStatusCode;
     }
 }

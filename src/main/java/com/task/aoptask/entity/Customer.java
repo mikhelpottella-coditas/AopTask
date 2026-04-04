@@ -1,5 +1,6 @@
 package com.task.aoptask.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -12,22 +13,21 @@ import java.util.List;
 @Setter
 public class Customer {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private  Long id;
 
     @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "user_id",referencedColumnName = "id")
+    @JoinColumn(unique = true,nullable = false)
     private User user;
 
-    @OneToMany(mappedBy = "customer", cascade = CascadeType.ALL)
-    private List<Orders> orders;
+    @OneToMany(mappedBy = "customer")
+    @JsonIgnoreProperties("customer")
+    private List<Orders> ordersList;
 
     public void addOrder(Orders order){
-        if(orders == null) orders = new ArrayList<>();
+        if(ordersList == null) ordersList = new ArrayList<>();
         order.setCustomer(this);
-        orders.add(order);
+        ordersList.add(order);
     }
-
 
 }
